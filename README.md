@@ -33,6 +33,7 @@ Many newer HiMI `UFI` sticks ship with a vendor-restricted `adbd` (`password err
 2. [02 — Windows Fastboot (`18D1:D00D`) & EDL (`05C6:9008`) Driver Setup](docs/02-windows-drivers.md)
 3. [03 — OpenStick `aboot` Flash, Button-Triggered EDL, and Partition Backup](docs/03-edl-backup.md)
 4. [04 — Flashing OpenStick Debian (`HMUF02`) & Post-Boot SSH Verification](docs/04-flash-debian.md)
+5. [05 — Automated Health-Check & Stability Verification](docs/05-automated-verification.md)
 
 ## Repository Safety Policy
 This repository stores **documentation and scripts only**. All device-specific calibration dumps (`fsc`, `fsg`, `modemst1`, `modemst2`, `persist`, `abootbak`), raw firmware images, and third-party downloads are strictly excluded via `.gitignore`, and all personal serial numbers / IMEIs are redacted.

@@ -24,21 +24,38 @@ A repeatable, zero-dependency health-check suite lives in [`tests/`](../tests/):
 | ICMP Ping (`192.168.5.1`) | **PASS** | `3/3` packets, `min=0ms avg=0ms max=0ms` |
 | TCP Port `22` (SSH) | **PASS** | Reachable on `192.168.5.1:22` |
 
-### 2. Inside-Debian Stability Checks (3 Consecutive Runs, 5s Apart)
+### 2. Inside-Debian Stability Checks (3 Consecutive Runs, 5s Apart — **46 PASS / 0 WARN / 0 FAIL**)
 | Subsystem | Result | Verified Observation |
 | :--- | :--- | :--- |
 | **OS & Kernel** | **PASS** | `aarch64`, `6.6.0-msm8916`, `Debian GNU/Linux 13 (trixie)` |
 | **Core Tools** | **PASS** | `ip`, `systemctl`, `nmcli`, `mmcli`, `sha256sum`, `df`, `free`, `ping` all present |
-| **Loopback & Process Health** | **PASS** | `127.0.0.1` reachable; load `0.13–0.15` across all 3 runs |
+| **Loopback & Process Health** | **PASS** | `127.0.0.1` reachable; steady load `0.02–0.03` across all 3 runs |
 | **Systemd Services** | **PASS** | `0` failed units across all 3 runs |
-| **Memory** | **PASS** | `228 MiB` available / `317 MiB` total (`88 MiB` used) |
+| **Memory** | **PASS** | `228–229 MiB` available / `317 MiB` total (`88 MiB` used) |
+| **Swap / zram** | **PASS** | `none configured (0B)` via `/sbin/swapon` (default stock image has no swap/zram enabled) |
 | **Root Disk** | **PASS** | `13%` used (`2863 MiB` free / `3464 MiB`) |
-| **CPU & Thermals** | **PASS** | Governor `schedutil`; max SoC thermal zone `49–50 °C` (well below 75 °C threshold) |
+| **CPU & Thermals** | **PASS** | Governor `schedutil`; max SoC thermal zone `48–50 °C` (well below 75 °C threshold) |
 | **Storage R/W Integrity** | **PASS** | `256 KiB` random temp file SHA-256 readback matched on all 3 runs |
 | **Kernel Log Scan** | **PASS** | `0` eMMC, ext4, I/O, or kernel panic/oops errors |
+| **Network Interfaces** | **PASS** | `usb1`, `wlan0`, and `wwan0/wwan0qmi0` all present *(MACs redacted)* |
 | **Modem & Calibration** | **PASS** | `ModemManager` active; `/org/freedesktop/ModemManager1/Modem/0` detected; equipment ID/IMEI length valid *(value redacted)* |
-| **Swap Check** | **WARN** *(fixed)* | Initial run warned `swapon command not available` because `/sbin` is omitted from non-root non-login `PATH`; updated `verify_dongle.sh` to include `/usr/sbin:/sbin` and fall back to `/proc/swaps` |
-| **Cellular Interface Check** | **FAIL** *(fixed)* | Initial run checked `ip link show wwan0qmi0` — `wwan0qmi0` is a ModemManager/NetworkManager QMI control port rather than an `ip link` netdev (`wwan0`); updated `verify_dongle.sh` to check `ip link show wwan0` or `nmcli dev status` for `wwan0qmi0` |
+
+```text
+================================================================
+ HEALTH CHECK SUMMARY
+================================================================
+ | STATUS     | COUNT  |
+ |------------|--------|
+ | PASS       | 46     |
+ | WARN       | 0      |
+ | FAIL       | 0      |
+================================================================
+OVERALL RESULT: PASS
+```
+
+### Notes from Initial Script Tuning
+* **Non-root `PATH` for `swapon`:** On Debian, `/sbin` is omitted from non-root non-login `PATH`; `verify_dongle.sh` prepends `/usr/sbin:/sbin` and falls back to `/proc/swaps`.
+* **Cellular QMI interface:** `wwan0qmi0` is a ModemManager/NetworkManager QMI control port rather than an `ip link` netdev (`wwan0`); `verify_dongle.sh` accepts either `ip link show wwan0` or `nmcli dev status` reporting `wwan0qmi0`.
 
 ### Redaction & Security Audit
 * Zero SSH keys generated or modified; no passwords stored or logged.

@@ -20,6 +20,7 @@ Many newer HiMI `UFI` sticks ship with a vendor-restricted `adbd` (`password err
 | **Cellular Modem** | Integrated Qualcomm LTE Cat 4 (`HIMI_U01_MODEM_V2.0`, single-SIM `ssss`) |
 | **Wi-Fi** | Integrated Qualcomm WCN3620 (2.4 GHz 802.11 b/g/n) |
 | **Stock OS** | Embedded Android 4.4.4 KitKat (`msm8916_32_512`, Linux `3.10.28`, `userdebug/test-keys`) |
+| **Flashed OS (Verified)** | **Debian GNU/Linux 13 (trixie)** (`aarch64`, Linux `6.6.0-msm8916`, `2.8 GB` free on `/`, ModemManager + Wi-Fi AP active) |
 | **Stock USB Modes** | `05C6:9024` (RNDIS + ADB), `05C6:9091` (early-boot DIAG + Serial + ADB), `18D1:D00D` (Fastboot), `18D1:D001` (Recovery) |
 
 > **Clone Warning:** Some budget sticks sold in identical plastic shells use non-Qualcomm chipsets (e.g., ASR1802 or ZX297520) that are **not** compatible with OpenStick. Always verify `MSM8916` via USB VID/PID (`05C6:*`), `adb shell getprop ro.board.platform`, and the PCB silkscreen before flashing.

@@ -64,4 +64,16 @@ Confirm every `.bin` file is present, non-empty, and matches expected partition 
 Get-ChildItem backup\*.bin | Select-Object Name, Length, @{N='SHA256';E={(Get-FileHash $_.FullName -Algorithm SHA256).Hash}}
 ```
 
+#### Confirmed `HMUF02-V05` Backup Results
+Sahara detected an unfused `MSM8916` (`HWID: 0x007050e100000000`) and auto-loaded the Firehose programmer (`eMMC`, 512-byte sectors) at ~14–18 MB/s. All six partitions dumped cleanly (stored locally in gitignored `backup/`):
+
+| File | Verified Size | Notes |
+| :--- | :--- | :--- |
+| `fsc.bin` | `1,024` bytes (1 KB) | Modem FS cookie |
+| `fsg.bin` | `1,572,864` bytes (1.5 MB) | Golden modem EFS backup |
+| `modemst1.bin` | `1,572,864` bytes (1.5 MB) | Active modem EFS / IMEI / NV |
+| `modemst2.bin` | `1,572,864` bytes (1.5 MB) | Secondary modem EFS / NV |
+| `persist.bin` | `33,554,432` bytes (32 MB) | Wi-Fi / BT MAC & sensor calibration |
+| `abootbak.bin` | `1,048,576` bytes (1 MB) | Original stock HiMI bootloader |
+
 *(Optional: For a complete unbrick snapshot, you can also dump the full eMMC image via `edl.py rl backup\full_dump --skip=userdata`.)*

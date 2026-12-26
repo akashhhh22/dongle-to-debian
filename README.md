@@ -7,32 +7,41 @@ Converting a budget **HiMI `HMUF02-V05`** 4G LTE USB stick modem (Qualcomm Snapd
 ![Verification](https://img.shields.io/badge/Verification-46%2F46%20PASS-2ea043?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-58a6ff?style=flat-square)
 
-```text
-╭────────────────────────────────────────────────────────────────────────────────╮
-│  HMUF02-V05 · OpenStick Debian 13 (trixie)      [ 46 PASS · 0 WARN · 0 FAIL ]  │
-├────────────────────────────────────────────────────────────────────────────────┤
-│  $ uname -a                                                                    │
-│  Linux openstick-debian 6.6.0-msm8916 #6 SMP PREEMPT                           │
-│        Thu May 30 14:30:02 UTC 2024 aarch64 GNU/Linux                          │
-│                                                                                │
-│  $ systemd-analyze                                                             │
-│  Startup finished in 1.278s (kernel) + 8.310s (userspace) = 9.589s             │
-├────────────────────────────────────────┬───────────────────────────────────────┤
-│  $ free -h                             │  $ /sbin/swapon --show                │
-│  Mem:  317Mi total  │  96Mi used       │  NAME       TYPE      SIZE    PRIO    │
-│        220Mi avail  │ 138Mi buff/cache │  /dev/zram0 partition 158.7M   100    │
-│  Swap: 158Mi total  │   0B used        │  Algo: zstd (50% RAM, 0B used)        │
-├────────────────────────────────────────┴───────────────────────────────────────┤
-│  HEALTH CHECK SUMMARY (3 runs x 5s)                      OVERALL RESULT: PASS  │
-│  ┌────────────┬────────┬────────────────────────────────────────────────────┐  │
-│  │ STATUS     │ COUNT  │ VERIFIED SUBSYSTEMS                                │  │
-│  ├────────────┼────────┼────────────────────────────────────────────────────┤  │
-│  │ PASS       │ 46     │ Kernel · Systemd · RAM/zram · eMMC · Modem · NTP   │  │
-│  │ WARN       │ 0      │                                                    │  │
-│  │ FAIL       │ 0      │                                                    │  │
-│  └────────────┴────────┴────────────────────────────────────────────────────┘  │
-╰────────────────────────────────────────────────────────────────────────────────╯
+> [!TIP]
+> **Verification Status: `46 PASS · 0 WARN · 0 FAIL`** (`3 runs × 5s`)  
+> `Debian 13 (trixie)` · `Linux 6.6.0-msm8916 (aarch64)` · Cold boot `9.589s` · `NTPSynchronized=yes`
+
+| Check | Verified Output |
+| :--- | :--- |
+| **Kernel** | `Linux openstick-debian 6.6.0-msm8916 #6 SMP PREEMPT aarch64` |
+| **Boot Time** | `1.278s` kernel + `8.310s` userspace = **`9.589s`** |
+| **Memory** | `317 MiB` total · `96 MiB` used · **`220 MiB` available** |
+| **Swap (`zram0`)** | `158.7 MiB` partition · `zstd` (`50%` RAM) · `0B` used · prio `100` |
+
+<details>
+<summary>Raw terminal output</summary>
+
+```console
+$ uname -a
+Linux openstick-debian 6.6.0-msm8916 #6 SMP PREEMPT Thu May 30 14:30:02 UTC 2024 aarch64 GNU/Linux
+
+$ systemd-analyze
+Startup finished in 1.278s (kernel) + 8.310s (userspace) = 9.589s
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           317Mi        96Mi        92Mi       1.2Mi       138Mi       220Mi
+Swap:          158Mi          0B       158Mi
+
+$ /sbin/swapon --show
+NAME       TYPE      SIZE   USED PRIO
+/dev/zram0 partition 158.7M   0B  100
+
+$ ./tests/verify_dongle.sh
+PASS: 46 | WARN: 0 | FAIL: 0 — OVERALL RESULT: PASS
 ```
+
+</details>
 
 ---
 

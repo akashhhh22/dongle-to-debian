@@ -35,6 +35,7 @@ Many newer HiMI `UFI` sticks ship with a vendor-restricted `adbd` (`password err
 4. [04 — Flashing OpenStick Debian (`HMUF02`) & Post-Boot SSH Verification](docs/04-flash-debian.md)
 5. [05 — Automated Health-Check & Stability Verification](docs/05-automated-verification.md)
 6. [06 — Hardware Benchmark & Thermal Stress Report](docs/06-hardware-stress-tests.md)
+7. [07 — Online Setup (Wi-Fi + NTP), `zram` (`zstd`), and Network Baseline](docs/07-online-zram-iperf.md)
 
 ## Repository Safety Policy
 This repository stores **documentation and scripts only**. All device-specific calibration dumps (`fsc`, `fsg`, `modemst1`, `modemst2`, `persist`, `abootbak`), raw firmware images, and third-party downloads are strictly excluded via `.gitignore`, and all personal serial numbers / IMEIs are redacted.

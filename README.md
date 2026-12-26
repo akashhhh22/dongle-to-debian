@@ -37,5 +37,13 @@ Many newer HiMI `UFI` sticks ship with a vendor-restricted `adbd` (`password err
 6. [06 — Hardware Benchmark & Thermal Stress Report](docs/06-hardware-stress-tests.md)
 7. [07 — Online Setup (Wi-Fi + NTP), `zram` (`zstd`), and Network Baseline](docs/07-online-zram-iperf.md)
 
+## Verification & Utility Scripts (`tests/`)
+
+All shell scripts are pure POSIX `sh` (LF line endings pinned via `.gitattributes`) and use interactive SSH password auth only (no stored passwords, no SSH keys, strict redaction):
+
+* [`tests/verify_dongle.sh`](tests/verify_dongle.sh) / [`tests/run_verify.ps1`](tests/run_verify.ps1) — repeatable multi-run Debian health check (OS/kernel, systemd, RAM/swap/disk, thermals, eMMC R/W integrity, redacted modem check) with `-NetworkOnly` host checks.
+* [`tests/test_hardware.sh`](tests/test_hardware.sh) / [`tests/run_hardware.ps1`](tests/run_hardware.ps1) — non-destructive hardware benchmark & 60s 4-core thermal stress suite (auto-abort at `>= 80 °C`, eMMC wear/speed, redacted Wi-Fi/BT counts, 16 MiB USB throughput).
+* [`tests/online_setup.sh`](tests/online_setup.sh) / [`tests/run_online_setup.ps1`](tests/run_online_setup.ps1) — interactive host-UTC clock bootstrap, Wi-Fi/LTE uplink, NTP sync, and `zram-tools` (`zstd`, 50% RAM) setup.
+
 ## Repository Safety Policy
 This repository stores **documentation and scripts only**. All device-specific calibration dumps (`fsc`, `fsg`, `modemst1`, `modemst2`, `persist`, `abootbak`), raw firmware images, and third-party downloads are strictly excluded via `.gitignore`, and all personal serial numbers / IMEIs are redacted.

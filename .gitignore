@@ -3,6 +3,7 @@ backup/
 backups/
 dump/
 dumps/
+private/
 
 # Raw firmware, partition images, bootloaders, and archives
 *.bin
@@ -13,9 +14,7 @@ dumps/
 *.dump
 *.zip
 *.7z
-*.tar
-*.tar.gz
-*.tar.xz
+*.tar*
 *.tgz
 
 # Local third-party tools, drivers, and downloaded images
@@ -24,8 +23,16 @@ openstick/
 edl/
 platform-tools/
 
+# Secrets, private keys, and environment files
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+.env*
+
 # Logs and temporary artifacts that may contain serials, MACs, or IMEIs
 *.log
+tests/.last_*.log
 *.tmp
 .venv/
 __pycache__/

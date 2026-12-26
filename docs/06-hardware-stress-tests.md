@@ -22,8 +22,12 @@ A repeatable, non-destructive hardware benchmark and 60-second thermal stress su
   4. `2.043s` `user@0.service`
   5. `1.741s` `user@1000.service`
 * **Clock / RTC:** `WARN` — not NTP-synchronized (`2026-11-02 UTC`), expected on a stick with no hardware RTC battery before connecting to Wi-Fi/LTE.
+  * **Avoiding stale-date `apt` TLS/release errors:** Before running `apt update` offline/pre-NTP, set the clock manually once with `sudo date -u -s "YYYY-MM-DD HH:MM:SS"`; once Wi-Fi or LTE internet is configured, `systemd-timesyncd` (NTP) will keep the clock synced automatically (`timedatectl set-ntp true`).
 * **Entropy & CRNG:** `256 bits` available (`/proc/sys/kernel/random/entropy_avail`); CRNG initialized at `5.789s` (`[    5.789506] random: crng init done`).
-* **SSH Host Keys (dates only, keys/fingerprints redacted):** `ssh_host_{ecdsa,ed25519,rsa}_key.pub` all dated `2026-08-31` (image build date). **Recommendation:** regenerate unique host keys (`sudo rm /etc/ssh/ssh_host_* && sudo dpkg-reconfigure openssh-server`) and change the default `user` password before exposing the stick to any network.
+* **SSH Host Keys (regenerated, dates only — keys/fingerprints redacted):**
+  * Initial image-default keys were dated `2026-08-31`.
+  * Regenerated cleanly via `sudo rm -f /etc/ssh/ssh_host_* && sudo dpkg-reconfigure openssh-server && sudo systemctl restart ssh`, followed by `ssh-keygen -R 192.168.5.1` on the Windows host.
+  * Verified new host key timestamps: `ssh_host_{ecdsa,ed25519,rsa}_key.pub` all freshly generated (`2026-11-02`, matching the dongle's current pre-NTP clock).
 
 ---
 
@@ -65,8 +69,9 @@ Safety auto-abort threshold: `>= 80 °C`.
 
 ---
 
-### 5. USB Link Throughput Note
-* In the initial run, piping 4 KiB lines via `fold -w 4096` through `cmd.exe` hit a line-length truncation before the end marker; `tests/test_hardware.sh` has been updated to stream 12 MiB of zeros through `base64` (~16 MiB of 76-character ASCII lines) for reliable Windows pipe timing on subsequent runs.
+### 5. USB Link Throughput (16 MiB Dongle → Host over SSH)
+* **Measured Throughput:** **`5.77 MB/s`** (`2.77s` for `16 MiB` streamed over encrypted USB RNDIS + SSH, ≈ `46.2 Mbps`, zero temporary files written).
+* **Overall Re-Run Summary:** `12 PASS / 1 WARN (pre-NTP clock) / 0 FAIL` → **`OVERALL RESULT: PASS`**.
 
 ### Security & Redaction Audit
 * Zero SSH keys generated or modified; no passwords stored or logged.

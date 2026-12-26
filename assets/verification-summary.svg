@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-label="HiMI HMUF02-V05 OpenStick Debian 13 Verification Summary">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#131922"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2ea043"/>
+      <stop offset="100%" stop-color="#58a6ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Terminal window frame -->
+  <rect x="4" y="4" width="892" height="452" rx="12" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- Title bar -->
+  <path d="M16 4 H884 A12 12 0 0 1 896 16 V42 H4 V16 A12 12 0 0 1 16 4 Z" fill="#161b22"/>
+  <line x1="4" y1="42" x2="896" y2="42" stroke="#30363d" stroke-width="1"/>
+  <circle cx="26" cy="23" r="6" fill="#ff5f56"/>
+  <circle cx="46" cy="23" r="6" fill="#ffbd2e"/>
+  <circle cx="66" cy="23" r="6" fill="#27c93f"/>
+  <text x="450" y="27" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="600">
+    dongle-to-debian — HiMI HMUF02-V05 (MSM8916) Verification Summary
+  </text>
+
+  <!-- Accent bar -->
+  <rect x="28" y="60" width="844" height="3" rx="1.5" fill="url(#accent)"/>
+
+  <!-- Header command line -->
+  <text x="28" y="90" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">$</text>
+  <text x="44" y="90" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14">
+    .\tests\run_verify.ps1 -Runs 3 -Interval 5 &amp;&amp; .\tests\run_hardware.ps1
+  </text>
+
+  <!-- Status pill -->
+  <rect x="698" y="72" width="174" height="26" rx="13" fill="#163020" stroke="#2ea043" stroke-width="1.2"/>
+  <text x="785" y="89" text-anchor="middle" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">
+    46 PASS · 0 WARN · 0 FAIL
+  </text>
+
+  <!-- Metric Cards Grid (2 columns x 3 rows) -->
+  <!-- Row 1 Left: Target OS & Kernel -->
+  <rect x="28" y="114" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="44" y="138" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">TARGET &amp; KERNEL</text>
+  <text x="44" y="162" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">Debian 13 (trixie) · aarch64</text>
+  <text x="44" y="182" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">HiMI HMUF02-V05 · Qualcomm MSM8916</text>
+  <text x="44" y="198" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Linux 6.6.0-msm8916 · 0 failed units</text>
+
+  <!-- Row 1 Right: Cold Boot & Clock -->
+  <rect x="460" y="114" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="476" y="138" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">COLD BOOT &amp; TIME SYNC</text>
+  <text x="476" y="162" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">9.589s total cold boot</text>
+  <text x="476" y="182" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">1.278s kernel + 8.310s userspace</text>
+  <text x="476" y="198" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">NTPSynchronized=yes · CRNG 5.79s</text>
+
+  <!-- Row 2 Left: Memory & zram -->
+  <rect x="28" y="220" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="44" y="244" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">MEMORY &amp; ZRAM SWAP</text>
+  <text x="44" y="268" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">317 MiB RAM + 158.7 MiB zram0</text>
+  <text x="44" y="288" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">220 MiB available · 96 MiB used at idle</text>
+  <text x="44" y="304" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">zstd compression · 50% RAM · 0 eMMC swap</text>
+
+  <!-- Row 2 Right: 60s Thermal Soak -->
+  <rect x="460" y="220" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="476" y="244" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">60s 4-CORE THERMAL STRESS</text>
+  <text x="476" y="268" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">53°C idle → 75°C peak → 57°C</text>
+  <text x="476" y="288" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Clocks 998→800→400 MHz · 30s cooldown</text>
+  <text x="476" y="304" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">0 panics · 0 RCU stalls · &lt;80°C limit</text>
+
+  <!-- Row 3 Left: Storage & USB Link -->
+  <rect x="28" y="326" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="44" y="350" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">eMMC STORAGE &amp; USB LINK</text>
+  <text x="44" y="374" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">9.3 MB/s write · 5.77 MB/s USB</text>
+  <text x="44" y="394" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">SK hynix 4 GB eMMC (fdatasync) · ~46.2 Mbps</text>
+  <text x="44" y="410" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">2.68 GiB free · SHA-256 R/W verified</text>
+
+  <!-- Row 3 Right: Radios & Security Hygiene -->
+  <rect x="460" y="326" width="412" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+  <text x="476" y="350" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">MODEM, RADIOS &amp; HYGIENE</text>
+  <text x="476" y="374" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">ModemManager + Wi-Fi + BT OK</text>
+  <text x="476" y="394" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Calibration restored · SSH host keys fresh</text>
+  <text x="476" y="410" fill="#3fb950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">Zero secrets/IMEIs/MACs in repo</text>
+
+  <!-- Footer -->
+  <text x="450" y="442" text-anchor="middle" fill="#6e7681" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">
+    Software-only Fastboot unlock → OpenStick aboot → button-triggered EDL 9008 → Debian 13 (trixie)
+  </text>
+</svg>

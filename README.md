@@ -1,49 +1,81 @@
-# HiMI HMUF02-V05 (MSM8916) → OpenStick Debian Linux
+# dongle-to-debian
 
-A step-by-step hardware reverse-engineering and conversion log turning a budget **HiMI `HMUF02-V05`** 4G LTE USB stick modem (Qualcomm Snapdragon 410 / MSM8916) into a standalone 64-bit **OpenStick Debian Linux** micro-server—from a Windows host, **without shorting PCB EDL test pads**.
+Converting a budget **HiMI `HMUF02-V05`** 4G LTE USB stick modem (Qualcomm Snapdragon 410 / `MSM8916`) into a standalone 64-bit **Debian 13 (`trixie`)** micro-server from Windows—using a **software-only EDL path** (no PCB test-pad shorting).
+
+![Debian 13](https://img.shields.io/badge/OS-Debian%2013%20(trixie)%20aarch64-A81D33?style=flat-square&logo=debian&logoColor=white)
+![Kernel](https://img.shields.io/badge/Kernel-6.6.0--msm8916-FCC624?style=flat-square&logo=linux&logoColor=black)
+![Verification](https://img.shields.io/badge/Verification-46%2F46%20PASS-2ea043?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-58a6ff?style=flat-square)
+
+![Verification Summary](assets/verification-summary.svg)
+
+---
+
+## Hardware Teardown (`HMUF02-V05`)
+
+![HiMI HMUF02-V05 PCB Teardown](assets/hardware-teardown.jpg)
+
+> **Clone Warning:** Some budget sticks sold in identical plastic shells use non-Qualcomm chipsets (e.g., ASR1802 or ZX297520) that cannot run OpenStick Linux. Verify `MSM8916` via USB VID `05C6`, `adb shell getprop ro.board.platform`, and the PCB silkscreen before flashing.
+
+---
+
+## Verified Hardware & Benchmark Metrics
+
+| Metric | Verified Result | Source |
+| :--- | :--- | :--- |
+| **Target Hardware** | HiMI `HMUF02-V05` · Qualcomm `MSM8916` (4× Cortex-A53) · SK hynix `H9TQ32A4GTMC` (512 MB LPDDR3 / 4 GB eMMC) | Teardown & ADB |
+| **Flashed OS & Kernel** | **Debian GNU/Linux 13 (`trixie`)** `aarch64` · Linux `6.6.0-msm8916` | [04-flash-debian.md](docs/04-flash-debian.md) |
+| **Cold Boot Time** | **`9.589s`** (`1.278s` kernel + `8.310s` userspace), `0` failed systemd units | [06-hardware-stress-tests.md](docs/06-hardware-stress-tests.md) |
+| **Memory & Swap** | `317 MiB` RAM (`220 MiB` available) + **`158.7 MiB` `zram0`** (`zstd`, `50%` RAM) | [07-online-zram-iperf.md](docs/07-online-zram-iperf.md) |
+| **60s 4-Core Thermal Soak** | `53 °C` idle → **`75 °C` peak** (`998 → 800 → 400 MHz`) → `57 °C` (30s cooldown), `0` stalls/panics | [06-hardware-stress-tests.md](docs/06-hardware-stress-tests.md) |
+| **eMMC Sequential Write** | **`9.3 MB/s`** (`16 MiB`, `conv=fdatasync`), `2.68 GiB` free on `/`, SHA-256 R/W verified | [06-hardware-stress-tests.md](docs/06-hardware-stress-tests.md) |
+| **USB RNDIS + SSH Link** | **`5.77 MB/s`** (`~46.2 Mbps` encrypted, 16 MiB stream), `0 ms` ICMP ping | [06-hardware-stress-tests.md](docs/06-hardware-stress-tests.md) |
+| **Modem, Radios & Clock** | `ModemManager` active (restored calibration), `wlan0` Wi-Fi uplink + `NTPSynchronized=yes`, BT HCI active | [05](docs/05-automated-verification.md) / [07](docs/07-online-zram-iperf.md) |
+| **Automated Health Suite** | **`46 PASS / 0 WARN / 0 FAIL`** across 3 consecutive stability runs (`5s` interval) | [05](docs/05-automated-verification.md) / [07](docs/07-online-zram-iperf.md) |
+
+---
 
 ## Key Highlight: Software-Only EDL Access
-Many newer HiMI `UFI` sticks ship with a vendor-restricted `adbd` (`password error` on `adb root`) and disable `adb reboot edl` / `fastboot oem reboot-edl`. Instead of probing or shorting tiny SMD test pads on the PCB with tweezers, this workflow:
-1. Unlocks the stock bootloader cleanly via standard Fastboot (`fastboot oem unlock` / `oem unlock-go`).
-2. Flashes OpenStick's `aboot.bin` bootloader over Fastboot.
-3. Uses the stock onboard physical button + OpenStick `aboot` to drop directly into **Qualcomm EDL (`05C6:9008`)** for full partition backups and flashing.
+
+Newer HiMI `UFI` builds lock `adb root` (`password error`) and ignore `adb reboot edl` / `fastboot oem reboot-edl`. Instead of shorting tiny SMD EDL pads on the PCB:
+1. Unlock the stock bootloader cleanly via `fastboot oem unlock` / `oem unlock-go`.
+2. Flash OpenStick's `aboot.bin` over Fastboot.
+3. Hold the onboard physical button at plug-in to drop straight into **Qualcomm EDL (`05C6:9008`)** for full partition backups and flashing.
 
 ---
 
-## Confirmed Hardware Specs (`HMUF02-V05`)
+## Build Guide (`docs/`)
 
-| Component | Confirmed Details |
-| :--- | :--- |
-| **PCB Revision** | `HMUF02-V05` (HiMI) |
-| **SoC** | Qualcomm **MSM8916** (Snapdragon 410, Quad-core ARM Cortex-A53, 64-bit ARMv8-A) |
-| **Memory / Storage (eMCP)** | SK hynix **`H9TQ32A4GTMC`** — **512 MB LPDDR3** + **4 GB eMMC** (`3,817,472` 1KB blocks / 3.64 GiB) |
-| **Cellular Modem** | Integrated Qualcomm LTE Cat 4 (`HIMI_U01_MODEM_V2.0`, single-SIM `ssss`) |
-| **Wi-Fi** | Integrated Qualcomm WCN3620 (2.4 GHz 802.11 b/g/n) |
-| **Stock OS** | Embedded Android 4.4.4 KitKat (`msm8916_32_512`, Linux `3.10.28`, `userdebug/test-keys`) |
-| **Flashed OS (Verified)** | **Debian GNU/Linux 13 (trixie)** (`aarch64`, Linux `6.6.0-msm8916`, `2.8 GB` free on `/`, ModemManager + Wi-Fi AP active) |
-| **Stock USB Modes** | `05C6:9024` (RNDIS + ADB), `05C6:9091` (early-boot DIAG + Serial + ADB), `18D1:D00D` (Fastboot), `18D1:D001` (Recovery) |
-
-> **Clone Warning:** Some budget sticks sold in identical plastic shells use non-Qualcomm chipsets (e.g., ASR1802 or ZX297520) that are **not** compatible with OpenStick. Always verify `MSM8916` via USB VID/PID (`05C6:*`), `adb shell getprop ro.board.platform`, and the PCB silkscreen before flashing.
+| # | Guide | Focus |
+| :--- | :--- | :--- |
+| 01 | [01-bootloader-unlock.md](docs/01-bootloader-unlock.md) | Software-only Fastboot bootloader unlock (`Device unlocked: true`) |
+| 02 | [02-windows-drivers.md](docs/02-windows-drivers.md) | Windows driver setup for Fastboot (`18D1:D00D`) & EDL (`05C6:9008`) |
+| 03 | [03-edl-backup.md](docs/03-edl-backup.md) | OpenStick `aboot.bin` flash, button-triggered EDL, and 6-partition backup |
+| 04 | [04-flash-debian.md](docs/04-flash-debian.md) | Flashing `HMUF02` `full_emmc.bin`, calibration restore, and first-boot SSH |
+| 05 | [05-automated-verification.md](docs/05-automated-verification.md) | Repeatable 3-run health check (`46/46 PASS`) |
+| 06 | [06-hardware-stress-tests.md](docs/06-hardware-stress-tests.md) | Boot timing, 60s 4-core thermal soak, eMMC speed, and USB throughput |
+| 07 | [07-online-zram-iperf.md](docs/07-online-zram-iperf.md) | Host-UTC bootstrap, Wi-Fi uplink, NTP sync, and `zram-tools` (`zstd`) |
 
 ---
 
-## Step-by-Step Guides
+## Automated Verification & Setup Suites (`tests/`)
 
-1. [01 — Software-Only Fastboot Bootloader Unlock](docs/01-bootloader-unlock.md)
-2. [02 — Windows Fastboot (`18D1:D00D`) & EDL (`05C6:9008`) Driver Setup](docs/02-windows-drivers.md)
-3. [03 — OpenStick `aboot` Flash, Button-Triggered EDL, and Partition Backup](docs/03-edl-backup.md)
-4. [04 — Flashing OpenStick Debian (`HMUF02`) & Post-Boot SSH Verification](docs/04-flash-debian.md)
-5. [05 — Automated Health-Check & Stability Verification](docs/05-automated-verification.md)
-6. [06 — Hardware Benchmark & Thermal Stress Report](docs/06-hardware-stress-tests.md)
-7. [07 — Online Setup (Wi-Fi + NTP), `zram` (`zstd`), and Network Baseline](docs/07-online-zram-iperf.md)
+All shell scripts are pure POSIX `sh` (LF endings pinned via `.gitattributes`), require zero extra packages on the dongle, and use interactive SSH password auth only:
 
-## Verification & Utility Scripts (`tests/`)
+| Script | Windows Runner | Purpose |
+| :--- | :--- | :--- |
+| [`tests/verify_dongle.sh`](tests/verify_dongle.sh) | [`tests/run_verify.ps1`](tests/run_verify.ps1) | Multi-run health check (OS/kernel, systemd, RAM/swap/disk, thermals, eMMC R/W, redacted modem check) + `-NetworkOnly` mode |
+| [`tests/test_hardware.sh`](tests/test_hardware.sh) | [`tests/run_hardware.ps1`](tests/run_hardware.ps1) | Boot analysis, 60s 4-core thermal stress (80 °C auto-abort), eMMC wear/speed, redacted Wi-Fi/BT counts, 16 MiB USB throughput |
+| [`tests/online_setup.sh`](tests/online_setup.sh) | [`tests/run_online_setup.ps1`](tests/run_online_setup.ps1) | Interactive UTC clock bootstrap, Wi-Fi/LTE uplink, NTP sync, and `zram-tools` (`zstd`, 50% RAM) setup |
 
-All shell scripts are pure POSIX `sh` (LF line endings pinned via `.gitattributes`) and use interactive SSH password auth only (no stored passwords, no SSH keys, strict redaction):
+---
 
-* [`tests/verify_dongle.sh`](tests/verify_dongle.sh) / [`tests/run_verify.ps1`](tests/run_verify.ps1) — repeatable multi-run Debian health check (OS/kernel, systemd, RAM/swap/disk, thermals, eMMC R/W integrity, redacted modem check) with `-NetworkOnly` host checks.
-* [`tests/test_hardware.sh`](tests/test_hardware.sh) / [`tests/run_hardware.ps1`](tests/run_hardware.ps1) — non-destructive hardware benchmark & 60s 4-core thermal stress suite (auto-abort at `>= 80 °C`, eMMC wear/speed, redacted Wi-Fi/BT counts, 16 MiB USB throughput).
-* [`tests/online_setup.sh`](tests/online_setup.sh) / [`tests/run_online_setup.ps1`](tests/run_online_setup.ps1) — interactive host-UTC clock bootstrap, Wi-Fi/LTE uplink, NTP sync, and `zram-tools` (`zstd`, 50% RAM) setup.
+## Security & Privacy Hygiene
 
-## Repository Safety Policy
-This repository stores **documentation and scripts only**. All device-specific calibration dumps (`fsc`, `fsg`, `modemst1`, `modemst2`, `persist`, `abootbak`), raw firmware images, and third-party downloads are strictly excluded via `.gitignore`, and all personal serial numbers / IMEIs are redacted.
+* **Zero hardware secrets or backups in Git:** All calibration dumps (`fsc`, `fsg`, `modemst1`, `modemst2`, `persist`, `abootbak`), raw images, downloaded tools, and temporary logs are excluded via `.gitignore`.
+* **Fresh SSH host keys:** Image-default `/etc/ssh/ssh_host_*` keys were regenerated immediately after flashing (`dpkg-reconfigure openssh-server`).
+* **Interactive auth & strict redaction:** All scripts use interactive password prompts only (no stored passwords, no SSH key generation) and never emit IMEIs, IMSIs, ICCIDs, serial numbers, MACs, SSIDs, or BSSIDs. Hardware photos have EXIF/GPS metadata stripped.
+
+## License
+
+Released under the [MIT License](LICENSE).
